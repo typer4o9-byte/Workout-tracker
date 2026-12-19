@@ -1,0 +1,19 @@
+{
+  "name": "Training & Weight Tracker",
+  "short_name": "Gym Log",
+  "description": "Mobile-first 4-day split trainer with warmup cardio, weight tracking, and workout history.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
