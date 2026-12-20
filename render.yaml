@@ -1,0 +1,25 @@
+databases:
+  - name: workout-tracker-db
+    databaseName: workout_tracker
+    plan: free
+    ipAllowList: []
+
+services:
+  - type: web
+    name: workout-tracker
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: workout-tracker-db
+          property: connectionString
+      - key: WORKOUT_WEBHOOK_URL
+        sync: false
+      - key: WORKOUT_WEBHOOK_SECRET
+        sync: false
