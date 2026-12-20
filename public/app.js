@@ -16,7 +16,6 @@ const state = {
 const els = {
   app: document.getElementById('app'),
   title: document.getElementById('screen-title'),
-  pill: document.getElementById('db-pill'),
   toast: document.getElementById('toast'),
   tabs: [...document.querySelectorAll('.tab')],
 };
@@ -114,7 +113,6 @@ function setTab(tab) {
 
 async function loadBootstrap() {
   state.bootstrap = await api('/api/bootstrap');
-  els.pill.textContent = state.bootstrap.db === 'postgres' ? 'Postgres' : 'Local SQLite';
   const resumeId = sessionStorage.getItem('activeDayId');
   const resumeSession = (state.bootstrap.sessions || []).find((session) => session.dayId === resumeId);
   if (resumeSession) {
@@ -260,6 +258,7 @@ function renderSession() {
             <div>
               <div class="muted">Exercise ${exerciseIndex + 1}</div>
               <div class="exercise-name">${exercise.name}</div>
+              ${exercise.cue ? `<p class="exercise-cue">${exercise.cue}</p>` : ''}
             </div>
             <button class="swap-btn" data-swap="${exerciseIndex}" type="button">Swap</button>
           </div>

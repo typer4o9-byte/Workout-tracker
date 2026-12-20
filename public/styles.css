@@ -93,16 +93,6 @@ h1 {
   letter-spacing: -0.04em;
 }
 
-.status-pill {
-  min-height: 36px;
-  padding: 8px 12px;
-  border-radius: 999px;
-  background: rgba(200, 245, 66, 0.12);
-  color: var(--lime);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
 .screen {
   display: grid;
   gap: 14px;
@@ -315,6 +305,13 @@ h1 {
 .exercise-name {
   font-size: 1.08rem;
   font-weight: 800;
+}
+
+.exercise-cue {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
 }
 
 .swap-btn {

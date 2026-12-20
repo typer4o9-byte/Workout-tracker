@@ -19,6 +19,8 @@ const {
   getDay,
   getVariationExercises,
   catalogSummary,
+  cueFor,
+  attachCue,
 } = require('./lib/program');
 const { dispatchWorkoutWebhook } = require('./lib/webhook');
 
@@ -113,15 +115,35 @@ async function buildExercises(dayId, variation) {
   return templates.map((template, slot) => ({
     slot,
     name: template.name,
+    cue: cueFor(template.name),
     altIndex: 0,
     alternatives: template.alternatives,
     sets: buildSets(template, previous.get(template.name)),
   }));
 }
 
+function hydrateSession(session) {
+  if (!session || !Array.isArray(session.exercises)) return session;
+  let changed = false;
+  const exercises = session.exercises.map((exercise) => {
+    const next = attachCue(exercise);
+    if (next.cue !== exercise.cue) changed = true;
+    return next;
+  });
+  return changed ? { ...session, exercises } : session;
+}
+
+function hydrateWorkout(workout) {
+  if (!workout || !Array.isArray(workout.exercises)) return workout;
+  return {
+    ...workout,
+    exercises: workout.exercises.map((exercise) => attachCue(exercise)),
+  };
+}
+
 async function readSession(dayId) {
   const row = await driver.get('SELECT payload FROM sessions WHERE day_id = ?', [dayId]);
-  return row ? parseJson(row.payload, null) : null;
+  return row ? hydrateSession(parseJson(row.payload, null)) : null;
 }
 
 async function writeSession(session) {
@@ -149,7 +171,10 @@ async function getOrCreateSession(dayId) {
   const day = getDay(dayId);
   if (!day) return null;
   const existing = await readSession(dayId);
-  if (existing) return existing;
+  if (existing) {
+    await writeSession(existing);
+    return existing;
+  }
 
   const variation = (await getState(driver, `variation:${dayId}`, 'A')) || 'A';
   const session = {
@@ -183,7 +208,7 @@ async function listHistory(limit = 50) {
     'SELECT payload FROM workouts ORDER BY completed_at DESC LIMIT ?',
     [limit]
   );
-  return rows.map((row) => parseJson(row.payload, null)).filter(Boolean);
+  return rows.map((row) => hydrateWorkout(parseJson(row.payload, null))).filter(Boolean);
 }
 
 async function listNutrition(limit = 30) {
@@ -260,7 +285,7 @@ async function bootstrapPayload() {
   }
   const sessionRows = await driver.query('SELECT payload FROM sessions');
   const sessions = sessionRows
-    .map((row) => parseJson(row.payload, null))
+    .map((row) => hydrateSession(parseJson(row.payload, null)))
     .filter(Boolean);
 
   return {
@@ -423,6 +448,7 @@ async function start() {
       const nextIndex = ((exercise.altIndex || 0) + 1) % alternatives.length;
       exercise.altIndex = nextIndex;
       exercise.name = alternatives[nextIndex];
+      exercise.cue = cueFor(exercise.name);
       const previous = await lastPerformanceMap();
       const template = {
         defaultSets: exercise.sets.length,
